@@ -1,0 +1,99 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+
+  // OpenCode 1.18 (V1) configuration. Rules are checked in order and the
+  // LAST matching rule wins. Keep the broad "ask" rule first, narrow allows
+  // in the middle, and the hard denies last. Never run with --auto.
+
+  "permission": {
+    // --- Shell: anything not explicitly allowed below asks first ---
+    "bash": {
+      "*": "ask",
+
+      // Read-only Git inspection
+      "git status": "allow",
+      "git status *": "allow",
+      "git diff": "allow",
+      "git diff *": "allow",
+      "git log": "allow",
+      "git log *": "allow",
+      "git show": "allow",
+      "git show *": "allow",
+      "git branch --show-current": "allow",
+      "git branch --show-current *": "allow",
+
+      // Routine local development commands (no deploy or remote changes)
+      "npm run dev": "allow",
+      "npm run dev *": "allow",
+      "npm test": "allow",
+      "npm test *": "allow",
+      "npm run typecheck": "allow",
+      "npm run typecheck *": "allow",
+      "npm run build": "allow",
+      "npm run build *": "allow",
+      "npm run build:widgets": "allow",
+      "npm run build:widgets *": "allow",
+      "npx cf dev": "allow",
+      "npx cf dev *": "allow",
+      "npx cf build": "allow",
+      "npx cf build *": "allow",
+
+      // Ask before deploying or changing remote resources
+      "npm run deploy*": "ask",
+      "npx cf deploy": "ask",
+      "npx cf deploy *": "ask",
+      "npx wrangler deploy": "ask",
+      "npx wrangler deploy *": "ask",
+      "npx cf rollback": "ask",
+      "npx cf rollback *": "ask",
+      "npx wrangler rollback": "ask",
+      "npx wrangler rollback *": "ask",
+      "npx cf delete": "ask",
+      "npx cf delete *": "ask",
+      "npx cf * delete *": "ask",
+      "npx wrangler delete": "ask",
+      "npx wrangler delete *": "ask",
+      "npx wrangler * delete *": "ask",
+      "npx cf d1 migrations apply": "ask",
+      "npx cf d1 migrations apply *": "ask",
+      "npx wrangler d1 migrations apply": "ask",
+      "npx wrangler d1 migrations apply *": "ask",
+
+      // Hard denies: the agent must never commit, tag, push, or set secrets
+      "git commit": "deny",
+      "git commit *": "deny",
+      "git tag": "deny",
+      "git tag *": "deny",
+      "git push": "deny",
+      "git push *": "deny",
+      "npx cf workers secrets": "deny",
+      "npx cf workers secrets *": "deny",
+      "cf workers secrets": "deny",
+      "cf workers secrets *": "deny",
+      "npx wrangler secret": "deny",
+      "npx wrangler secret *": "deny",
+      "wrangler secret": "deny",
+      "wrangler secret *": "deny"
+    },
+
+    // --- Keep real secret files out of the agent's read and edit tools ---
+    "read": {
+      "*": "allow",
+      "*.env": "deny",
+      "*.env.*": "deny",
+      "*.env.example": "allow",
+      "*.dev.vars": "deny",
+      "*.dev.vars.*": "deny",
+      "*.dev.vars.example": "allow"
+    },
+    "edit": {
+      "*": "allow",
+      "*.env": "deny",
+      "*.env.*": "deny",
+      "*.env.example": "allow",
+      "*.dev.vars": "deny",
+      "*.dev.vars.*": "deny",
+      "*.dev.vars.example": "allow"
+    }
+  }
+}
